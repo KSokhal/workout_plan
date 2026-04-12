@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Plan v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500&family=Inconsolata:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ed;
+  --ink: #1a1814;
+  --surface: #ffffff;
+  --surface2: #eeeae3;
+  --border: #d8d2c8;
+  --border-strong: #b8b0a4;
+  --accent: #c8400a;
+  --accent2: #1a6b3a;
+  --accent3: #1a3d6b;
+  --muted: #7a7268;
+  --muted2: #5a5248;
+  --tag-new-bg: #fef3ee;
+  --tag-new-border: #e8a080;
+  --tag-new-text: #c8400a;
+  --vol-color: #1a6b3a;
+  --str-color: #1a3d6b;
+  --peak-color: #c8400a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--ink); font-family:'Archivo', sans-serif; font-weight:300; line-height:1.6; min-height:100vh; }
+
+/* texture overlay */
+body::before { content:''; position:fixed; inset:0; opacity:0.025; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; }
+
+/* HEADER */
+header { background:var(--ink); color:var(--bg); padding:56px 48px 48px; position:relative; overflow:hidden; }
+header::after { content:''; position:absolute; right:-40px; top:-40px; width:320px; height:320px; border:1px solid rgba(245,242,237,0.08); border-radius:50%; pointer-events:none; }
+header::before { content:''; position:absolute; right:40px; top:40px; width:200px; height:200px; border:1px solid rgba(245,242,237,0.05); border-radius:50%; pointer-events:none; }
+.h-eyebrow { font-family:'Inconsolata', monospace; font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:rgba(245,242,237,0.45); margin-bottom:20px; }
+h1 { font-family:'Archivo Black', sans-serif; font-size:clamp(48px,7vw,88px); line-height:0.9; letter-spacing:-0.02em; }
+h1 .line2 { color:var(--accent); display:block; }
+h1 .line3 { color:rgba(245,242,237,0.35); display:block; font-size:0.55em; letter-spacing:0.05em; margin-top:8px; font-family:'Archivo', sans-serif; font-weight:300; }
+.h-meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:32px; }
+.h-chip { border:1px solid rgba(245,242,237,0.18); border-radius:3px; padding:5px 12px; font-family:'Inconsolata', monospace; font-size:11px; color:rgba(245,242,237,0.6); letter-spacing:0.08em; }
+.h-chip b { color:rgba(245,242,237,0.92); font-weight:500; }
+
+/* PHILOSOPHY STRIP */
+.phil { background:var(--accent); padding:20px 48px; display:grid; grid-template-columns:80px 1fr; gap:24px; align-items:start; }
+.phil-label { font-family:'Archivo Black', sans-serif; font-size:11px; letter-spacing:0.2em; color:rgba(255,255,255,0.6); text-transform:uppercase; padding-top:2px; }
+.phil-text { font-size:13.5px; color:#fff; line-height:1.75; }
+.phil-text strong { font-weight:500; }
+
+/* EQUIPMENT LOGIC */
+.eq-logic { background:var(--surface); border-bottom:2px solid var(--border); padding:24px 48px; display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+.eq-card { padding:16px; border:1px solid var(--border); border-radius:4px; }
+.eq-card h4 { font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.eq-card p { font-size:12px; color:var(--muted2); line-height:1.6; }
+.eq-card.eq-bb { border-top:3px solid var(--accent); }
+.eq-card.eq-cable { border-top:3px solid var(--accent2); }
+.eq-card.eq-machine { border-top:3px solid var(--accent3); }
+.eq-card.eq-body { border-top:3px solid var(--muted); }
+
+/* MAIN */
+main { max-width:1160px; margin:0 auto; padding:52px 48px 96px; position:relative; z-index:1; }
+
+/* SECTION HEADERS */
+.sec { margin-top:64px; margin-bottom:32px; display:flex; align-items:flex-end; gap:0; border-bottom:2px solid var(--ink); padding-bottom:12px; }
+.sec:first-of-type { margin-top:0; }
+.sec-n { font-family:'Archivo Black', sans-serif; font-size:64px; line-height:1; color:var(--border); margin-right:16px; letter-spacing:-0.04em; }
+.sec-body h2 { font-family:'Archivo Black', sans-serif; font-size:28px; letter-spacing:-0.01em; line-height:1; }
+.sec-body p { font-family:'Inconsolata', monospace; font-size:11px; color:var(--muted); margin-top:4px; letter-spacing:0.08em; text-transform:uppercase; }
+
+/* BLOCKS */
+.blocks { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; border:2px solid var(--ink); border-radius:4px; overflow:hidden; margin-bottom:52px; }
+.block { padding:24px; }
+.block.bv { background:color-mix(in srgb, var(--vol-color) 8%, var(--surface)); }
+.block.bs { background:color-mix(in srgb, var(--str-color) 8%, var(--surface)); }
+.block.bp { background:color-mix(in srgb, var(--peak-color) 8%, var(--surface)); }
+.block-tag { font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:8px; }
+.bv .block-tag { color:var(--vol-color); }
+.bs .block-tag { color:var(--str-color); }
+.bp .block-tag { color:var(--peak-color); }
+.block-title { font-family:'Archivo Black', sans-serif; font-size:22px; letter-spacing:-0.01em; margin-bottom:16px; }
+.block-rows { display:flex; flex-direction:column; gap:0; }
+.brow { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(0,0,0,0.06); font-size:12px; }
+.brow:last-child { border-bottom:none; }
+.brow .k { color:var(--muted); font-family:'Inconsolata', monospace; font-size:11px; }
+.brow .v { font-weight:500; color:var(--ink); text-align:right; font-size:12px; }
+
+/* DAY CARDS */
+.days { display:flex; flex-direction:column; gap:40px; }
+.day { border:2px solid var(--ink); border-radius:4px; overflow:hidden; }
+.day-head { display:grid; grid-template-columns:64px 1fr auto; align-items:center; gap:20px; padding:20px 28px; }
+.day-a .day-head { background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border-bottom:2px solid var(--ink); }
+.day-b .day-head { background:color-mix(in srgb, var(--accent2) 10%, var(--surface)); border-bottom:2px solid var(--ink); }
+.day-c .day-head { background:color-mix(in srgb, var(--accent3) 10%, var(--surface)); border-bottom:2px solid var(--ink); }
+.day-pill { width:52px; height:52px; border:2px solid var(--ink); border-radius:3px; display:flex; align-items:center; justify-content:center; font-family:'Archivo Black', sans-serif; font-size:14px; letter-spacing:0.05em; flex-shrink:0; }
+.day-a .day-pill { background:var(--accent); color:#fff; }
+.day-b .day-pill { background:var(--accent2); color:#fff; }
+.day-c .day-pill { background:var(--accent3); color:#fff; }
+.day-info h3 { font-family:'Archivo Black', sans-serif; font-size:20px; letter-spacing:-0.01em; line-height:1.1; }
+.day-info p { font-family:'Inconsolata', monospace; font-size:11px; color:var(--muted); margin-top:4px; letter-spacing:0.06em; text-transform:uppercase; }
+.day-chips { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.chip { font-family:'Inconsolata', monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:3px 8px; border-radius:2px; border:1px solid; }
+.chip-bb { color:var(--accent); border-color:color-mix(in srgb, var(--accent) 40%, transparent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
+.chip-cable { color:var(--accent2); border-color:color-mix(in srgb, var(--accent2) 40%, transparent); background:color-mix(in srgb, var(--accent2) 8%, transparent); }
+.chip-machine { color:var(--accent3); border-color:color-mix(in srgb, var(--accent3) 40%, transparent); background:color-mix(in srgb, var(--accent3) 8%, transparent); }
+.chip-bw { color:var(--muted2); border-color:color-mix(in srgb, var(--muted2) 40%, transparent); background:color-mix(in srgb, var(--muted2) 8%, transparent); }
+.chip-kb { color:#7a4a1a; border-color:rgba(122,74,26,0.4); background:rgba(122,74,26,0.07); }
+
+.day-body { padding:0 28px 28px; }
+
+/* PHASE HEADERS */
+.phase-head { display:flex; align-items:center; gap:12px; padding:20px 0 10px; font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); }
+.phase-head::after { content:''; flex:1; height:1px; background:var(--border); }
+.phase-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.pd-warm { background:#9a9; }
+.pd-t1 { background:var(--accent); }
+.pd-t2 { background:var(--muted); }
+.pd-t3 { background:var(--accent3); }
+.pd-fin { background:#7a4a1a; }
+
+/* EXERCISE TABLE */
+.xt { width:100%; border-collapse:collapse; }
+.xt thead th { font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); padding:6px 10px 6px 0; text-align:left; border-bottom:1px solid var(--border); font-weight:400; }
+.xt thead th:last-child { text-align:right; }
+.xr { border-bottom:1px solid rgba(0,0,0,0.05); transition:background 0.12s; }
+.xr:last-child { border-bottom:none; }
+.xr:hover { background:rgba(0,0,0,0.02); }
+.xr.xnew { background:color-mix(in srgb, var(--accent) 5%, transparent); }
+.xr.xnew:hover { background:color-mix(in srgb, var(--accent) 8%, transparent); }
+.xr td { padding:13px 10px 13px 0; vertical-align:middle; }
+.xname { font-weight:500; font-size:13.5px; color:var(--ink); display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.xnote { font-family:'Inconsolata', monospace; font-size:11px; color:var(--muted); display:block; margin-top:3px; font-weight:400; }
+.ico { width:22px; height:22px; border-radius:3px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+.ico-bb { background:color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.ico-cable { background:color-mix(in srgb, var(--accent2) 12%, var(--bg)); }
+.ico-machine { background:color-mix(in srgb, var(--accent3) 12%, var(--bg)); }
+.ico-bw { background:color-mix(in srgb, var(--muted) 10%, var(--bg)); }
+.ico-db { background:color-mix(in srgb, #7a4a8a 12%, var(--bg)); }
+.ico-kb { background:rgba(122,74,26,0.12); }
+.tag { display:inline-block; border-radius:2px; font-size:9px; font-family:'Inconsolata', monospace; letter-spacing:0.1em; padding:1px 6px; vertical-align:middle; margin-left:4px; border:1px solid; }
+.tag-amrap { background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--accent); border-color:color-mix(in srgb, var(--accent) 35%, transparent); }
+.tag-ss { background:color-mix(in srgb, var(--accent2) 10%, transparent); color:var(--accent2); border-color:color-mix(in srgb, var(--accent2) 35%, transparent); }
+.tag-why { background:color-mix(in srgb, var(--accent3) 8%, transparent); color:var(--accent3); border-color:color-mix(in srgb, var(--accent3) 30%, transparent); cursor:pointer; }
+.xsets { font-family:'Inconsolata', monospace; font-size:12px; color:var(--muted2); white-space:nowrap; }
+.xreps { font-family:'Inconsolata', monospace; font-size:13px; color:var(--ink); font-weight:500; white-space:nowrap; }
+.xtarget { text-align:right; font-family:'Inconsolata', monospace; font-size:11px; color:var(--muted); white-space:nowrap; }
+
+/* RATIONALE PANEL */
+.rationale { background:var(--surface2); border:1px solid var(--border); border-radius:3px; padding:12px 14px; margin-top:4px; display:none; }
+.rationale.open { display:block; }
+.rationale p { font-size:12px; color:var(--muted2); line-height:1.7; }
+
+/* MUSCLE COVERAGE */
+.muscle-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.mc { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:16px; }
+.mc h5 { font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+.mc-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; }
+.mc-name { color:var(--ink); font-weight:500; }
+.mc-src { font-family:'Inconsolata', monospace; font-size:10px; color:var(--muted); text-align:right; max-width:160px; }
+.mc-bar { height:3px; background:var(--border); border-radius:2px; margin-top:3px; }
+.mc-fill { height:100%; border-radius:2px; }
+.fill-high { background:var(--accent); }
+.fill-med { background:var(--accent2); }
+.fill-low { background:var(--muted); }
+
+/* PROGRESSION */
+.prog-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+.pc { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--ink); border-radius:0 4px 4px 0; padding:20px; }
+.pc h4 { font-family:'Archivo Black', sans-serif; font-size:16px; margin-bottom:12px; }
+.pc ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+.pc li { font-size:12.5px; color:var(--muted2); padding-left:18px; position:relative; line-height:1.55; }
+.pc li::before { content:'→'; position:absolute; left:0; color:var(--accent); font-size:11px; line-height:1.55; }
+
+/* INTENSITY TABLE */
+.it-wrap { border:2px solid var(--ink); border-radius:4px; overflow:hidden; }
+.it { width:100%; border-collapse:collapse; font-size:12.5px; }
+.it th { font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); padding:12px 16px; text-align:left; background:var(--surface2); border-bottom:1px solid var(--border); font-weight:400; }
+.it td { padding:10px 16px; border-bottom:1px solid rgba(0,0,0,0.05); color:var(--muted2); }
+.it tr:last-child td { border-bottom:none; }
+.it td:first-child { color:var(--ink); font-weight:500; }
+.it .cv { color:var(--vol-color); font-family:'Inconsolata', monospace; font-weight:500; }
+.it .cs { color:var(--str-color); font-family:'Inconsolata', monospace; font-weight:500; }
+.it .cp { color:var(--peak-color); font-family:'Inconsolata', monospace; font-weight:500; }
+.it tr.dl td { background:rgba(0,0,0,0.025); color:var(--muted); font-style:italic; }
+.it tr.dl td:first-child { color:var(--muted2); }
+
+/* TM ESTIMATOR */
+.estimator { background:var(--surface); border:2px solid var(--ink); border-radius:4px; padding:28px; }
+.estimator > p { font-size:13px; color:var(--muted2); margin-bottom:20px; line-height:1.7; }
+.est-fields { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+.ef label { display:block; font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.ef-row { display:grid; grid-template-columns:1fr 64px 1fr; gap:8px; align-items:center; }
+.ef-row input[type="number"] { background:var(--bg); border:1px solid var(--border-strong); border-radius:3px; color:var(--ink); font-family:'Inconsolata', monospace; font-size:15px; padding:10px 12px; width:100%; outline:none; transition:border-color 0.2s; }
+.ef-row input:focus { border-color:var(--accent); }
+.ef-row .at { font-family:'Inconsolata', monospace; font-size:11px; color:var(--muted); text-align:center; }
+.ef select { background:var(--bg); border:1px solid var(--border-strong); border-radius:3px; color:var(--ink); font-family:'Inconsolata', monospace; font-size:13px; padding:10px 12px; width:100%; outline:none; }
+.est-btn { background:var(--ink); color:var(--bg); border:none; border-radius:3px; padding:12px 28px; font-family:'Archivo', sans-serif; font-size:14px; font-weight:500; cursor:pointer; letter-spacing:0.02em; transition:opacity 0.2s; display:block; margin-bottom:16px; }
+.est-btn:hover { opacity:0.82; }
+.est-out { background:var(--bg); border:1px solid var(--border); border-radius:3px; padding:16px 20px; display:none; }
+.est-out.show { display:block; }
+.est-out-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.eoi label { font-family:'Inconsolata', monospace; font-size:10px; letter-spacing:0.15em; color:var(--muted); display:block; margin-bottom:4px; text-transform:uppercase; }
+.eoi span { font-family:'Archivo Black', sans-serif; font-size:26px; color:var(--accent); letter-spacing:-0.02em; }
+.eoi .sub { font-family:'Inconsolata', monospace; font-size:10px; color:var(--muted); margin-top:2px; display:block; }
+
+/* DELOAD */
+.deload { background:var(--ink); color:var(--bg); border-radius:4px; padding:28px 32px; display:flex; gap:24px; align-items:flex-start; }
+.deload-ico { font-size:32px; flex-shrink:0; }
+.deload h4 { font-family:'Archivo Black', sans-serif; font-size:22px; color:var(--accent); margin-bottom:10px; letter-spacing:-0.01em; }
+.deload p { font-size:13px; color:rgba(245,242,237,0.7); line-height:1.75; }
+.deload strong { color:rgba(245,242,237,0.95); font-weight:500; }
+
+/* TIPS */
+.tips { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.tip { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:18px; }
+.tip-num { font-family:'Archivo Black', sans-serif; font-size:32px; color:var(--border); line-height:1; margin-bottom:10px; }
+.tip h5 { font-size:13px; font-weight:500; color:var(--ink); margin-bottom:6px; }
+.tip p { font-size:12px; color:var(--muted2); line-height:1.7; }
+
+@media(max-width:720px){
+  header,.phil,.eq-logic{padding:32px 20px}
+  main{padding:32px 20px 60px}
+  .blocks,.muscle-grid,.prog-grid,.tips{grid-template-columns:1fr}
+  .eq-logic{grid-template-columns:repeat(2,1fr)}
+  .day-head{grid-template-columns:auto 1fr}
+  .day-chips{display:none}
+  .est-fields,.est-out-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-eyebrow">Custom Programme · Advanced · Full Commercial Gym · v3</div>
+  <h1>
+    YOUR
+    <span class="line2">TRAINING PLAN</span>
+    <span class="line3">Mon · Wed · Fri · Full body · 21 weeks</span>
+  </h1>
+  <div class="h-meta">
+    <span class="h-chip">Goal: <b>Hypertrophy + Health + Function</b></span>
+    <span class="h-chip">Level: <b>Advanced</b></span>
+    <span class="h-chip">Duration: <b>65–78 min</b></span>
+    <span class="h-chip">Framework: <b>SBS-adapted · GZCL-tiered</b></span>
+    <span class="h-chip">Calisthenics: <b>T2 skill-strength</b></span>
+  </div>
+</header>
+
+<div class="phil">
+  <div class="phil-label">Design logic</div>
+  <div class="phil-text">
+    Every exercise in this plan was chosen by asking one question first: <strong>what is the best tool for this specific movement pattern?</strong> Barbells anchor the primary compounds — squat, deadlift, bench, row, overhead press — because they demand full-body stabilisation and build the kind of strength that transfers outside the gym. Cables replace dumbbells for isolation work where <strong>constant tension through a full arc</strong> matters more than load (flyes, curls, tricep work). Machines step in only where they are genuinely superior to free weights: leg curl and leg extension provide <strong>isolated knee-flexion and extension</strong> that no free weight movement replicates cleanly, and the leg press adds quad volume without additional spinal compression after heavy squats. Calisthenics are not accessories — pull-ups and dips are <strong>primary skill-strength movements</strong>, trained with dedicated progression toward weighted variants, because relative strength and joint integrity compound over decades in a way that isolated machine work does not.
+  </div>
+</div>
+
+<div class="eq-logic">
+  <div class="eq-card eq-bb">
+    <h4>Barbell (T1)</h4>
+    <p>Primary compounds only. Full-body demand, heaviest absolute loads, neurological adaptation. Squat, deadlift, bench, OHP, Pendlay row.</p>
+  </div>
+  <div class="eq-card eq-cable">
+    <h4>Cable (T3 isolation)</h4>
+    <p>Replaces dumbbells where constant tension matters: flyes, curls, triceps, face pulls. Superior to free weights for isolation stimulus.</p>
+  </div>
+  <div class="eq-card eq-machine">
+    <h4>Machines (T3 selective)</h4>
+    <p>Leg curl, leg extension, leg press only. These three have no clean free-weight equivalent. All other machine options excluded.</p>
+  </div>
+  <div class="eq-card eq-body">
+    <h4>Calisthenics (T2)</h4>
+    <p>Weighted pull-ups, dips, archer push-ups. Programmed as skill-strength, not finishers. Longevity and relative strength compound over years.</p>
+  </div>
+</div>
+
+<main>
+
+<!-- ── 01 PERIODISATION ── -->
+<div class="sec">
+  <div class="sec-n">01</div>
+  <div class="sec-body">
+    <h2>Periodisation</h2>
+    <p>3 × 7-week blocks · Volume → Strength → Peak · Deload at weeks 7, 14, 21</p>
+  </div>
+</div>
+
+<div class="blocks">
+  <div class="block bv">
+    <div class="block-tag">Block 1 · Weeks 1–7</div>
+    <div class="block-title">VOLUME</div>
+    <div class="block-rows">
+      <div class="brow"><span class="k">%TM (T1)</span><span class="v">65–75%</span></div>
+      <div class="brow"><span class="k">Rep range</span><span class="v">8–12</span></div>
+      <div class="brow"><span class="k">T1 sets</span><span class="v">3 work + AMRAP</span></div>
+      <div class="brow"><span class="k">Calisthenics</span><span class="v">Bodyweight</span></div>
+      <div class="brow"><span class="k">T1 rest</span><span class="v">2–3 min</span></div>
+      <div class="brow"><span class="k">T3 rest</span><span class="v">60–90 sec</span></div>
+      <div class="brow"><span class="k">Focus</span><span class="v">Hypertrophy, technique</span></div>
+    </div>
+  </div>
+  <div class="block bs">
+    <div class="block-tag">Block 2 · Weeks 8–14</div>
+    <div class="block-title">STRENGTH</div>
+    <div class="block-rows">
+      <div class="brow"><span class="k">%TM (T1)</span><span class="v">75–82.5%</span></div>
+      <div class="brow"><span class="k">Rep range</span><span class="v">5–8</span></div>
+      <div class="brow"><span class="k">T1 sets</span><span class="v">4 work + AMRAP</span></div>
+      <div class="brow"><span class="k">Calisthenics</span><span class="v">+5–15kg weighted</span></div>
+      <div class="brow"><span class="k">T1 rest</span><span class="v">2.5–3.5 min</span></div>
+      <div class="brow"><span class="k">T3 rest</span><span class="v">60–90 sec</span></div>
+      <div class="brow"><span class="k">Focus</span><span class="v">Strength, skill load</span></div>
+    </div>
+  </div>
+  <div class="block bp">
+    <div class="block-tag">Block 3 · Weeks 15–21</div>
+    <div class="block-title">PEAK</div>
+    <div class="block-rows">
+      <div class="brow"><span class="k">%TM (T1)</span><span class="v">80–87.5%</span></div>
+      <div class="brow"><span class="k">Rep range</span><span class="v">3–6</span></div>
+      <div class="brow"><span class="k">T1 sets</span><span class="v">4–5 work + AMRAP</span></div>
+      <div class="brow"><span class="k">Calisthenics</span><span class="v">Max weighted</span></div>
+      <div class="brow"><span class="k">T1 rest</span><span class="v">3–4 min</span></div>
+      <div class="brow"><span class="k">T3 rest</span><span class="v">60–90 sec</span></div>
+      <div class="brow"><span class="k">Focus</span><span class="v">Peak expression</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 02 SESSIONS ── -->
+<div class="sec">
+  <div class="sec-n">02</div>
+  <div class="sec-body">
+    <h2>Session Templates</h2>
+    <p>Click any exercise tag for selection rationale · T2 is supersetted within T1 rest periods</p>
+  </div>
+</div>
+
+<div class="days">
+
+<!-- ─── MONDAY ─── -->
+<div class="day day-a">
+  <div class="day-head">
+    <div class="day-pill">MON</div>
+    <div class="day-info">
+      <h3>Day A — Squat · Horizontal Push · Glute Drive</h3>
+      <p>Quad · Upper pec · Glute max · Lateral delt · Lats · Core</p>
+    </div>
+    <div class="day-chips">
+      <span class="chip chip-bb">Barbell</span>
+      <span class="chip chip-cable">Cable</span>
+      <span class="chip chip-machine">Machine</span>
+      <span class="chip chip-bw">Calisthenics</span>
+    </div>
+  </div>
+  <div class="day-body">
+
+    <div class="phase-head"><span class="phase-dot pd-warm"></span>warm-up · 8 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>Dead hang</div><span class="xnote">30 sec — decompress spine before loading</span></td><td class="xsets">2</td><td class="xreps">30 sec</td><td class="xtarget">Spinal prep</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>Scapular pull-up</div><span class="xnote">Activate lats and depress scapulae before T1</span></td><td class="xsets">2</td><td class="xreps">8</td><td class="xtarget">Lat activation</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>Goblet squat</div><span class="xnote">Light KB. Deep as possible, pause 1 sec at bottom</span></td><td class="xsets">2</td><td class="xreps">10</td><td class="xtarget">Hip / ankle mob</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-cable">〰</span>Band pull-apart</div><span class="xnote">Shoulder capsule prep before pressing</span></td><td class="xsets">2</td><td class="xreps">15</td><td class="xtarget">Rotator cuff</td></tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t1"></span>T1 — barbell compounds · 28–32 min (AMRAP final set each)</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Intensity</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Barbell Back Squat<span class="tag tag-amrap">AMRAP</span><span class="tag tag-why" onclick="toggleR('r-squat')">why BB?</span></div>
+            <span class="xnote">Brace hard, break at hips and knees simultaneously, full depth</span>
+            <div class="rationale" id="r-squat"><p>The barbell back squat is irreplaceable here. It demands full-body co-ordination, axial loading that builds bone density, and a neurological demand no machine can replicate. The Smith machine removes the stabiliser demand that makes it functional. The leg press adds quad volume but not the same systemic training effect. This stays barbell.</p></div>
+          </td>
+          <td class="xsets">3–5</td><td class="xreps">Block reps</td><td class="xtarget">65–87% TM</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Barbell Bench Press<span class="tag tag-amrap">AMRAP</span><span class="tag tag-why" onclick="toggleR('r-bench')">why BB?</span></div>
+            <span class="xnote">Retract and depress scapulae. Controlled descent, leg drive on press</span>
+            <div class="rationale" id="r-bench"><p>Barbell bench allows heavier absolute loads than dumbbells and requires greater chest stabilisation than a Smith machine. The T3 incline cable fly and cable crossover complement it by adding constant-tension upper chest isolation — the two tools work together rather than overlap.</p></div>
+          </td>
+          <td class="xsets">3–5</td><td class="xreps">Block reps</td><td class="xtarget">65–87% TM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t2"></span>T2 — calisthenics skill-strength · supersetted during T1 rest</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Progression</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bw">🤸</span>Weighted Pull-Up<span class="tag tag-ss">during squat rest</span><span class="tag tag-why" onclick="toggleR('r-pu')">why not pulldown?</span></div>
+            <span class="xnote">Dead hang start. Add weight when 3×8 achieved. Belt or DB between feet</span>
+            <div class="rationale" id="r-pu"><p>A lat pulldown is a machine approximation of a pull-up. The pull-up requires the body to move through space, which demands far greater scapular control, core engagement, and stabiliser activation. For an advanced lifter who wants functional longevity, weighted pull-ups train relative strength — the ability to move your own bodyweight — which lat pulldowns cannot provide. The lat pulldown is useful for beginners or drop sets; for this programme it would be a downgrade.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">5–8</td><td class="xtarget">BW → +5kg → +20kg+</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t3"></span>T3 — accessories · 18–22 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Barbell Hip Thrust<span class="tag tag-why" onclick="toggleR('r-ht')">why BB?</span></div>
+            <span class="xnote">Bar padded across hips, upper back on bench. Full hip extension, 1-sec squeeze at top</span>
+            <div class="rationale" id="r-ht"><p>The hip thrust produces peak glute activation at full hip extension — a position that squats and lunges never reach (they load the glute eccentrically at depth, not concentrically at lockout). The barbell allows progressive overloading far beyond what a machine hip thrust typically offers. This is the only exercise in the plan that directly targets this contractile position.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">10–12</td><td class="xtarget">Glute max (peak)</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>High Cable Fly / Incline Cable Fly<span class="tag tag-why" onclick="toggleR('r-fly')">why cable not DB?</span></div>
+            <span class="xnote">Set cables high. Full stretch at bottom, hands touch at top. Constant tension throughout arc</span>
+            <div class="rationale" id="r-fly"><p>A dumbbell fly loses tension at the top of the movement (when your hands are together, gravity pulls them down, not apart — near zero load). A cable fly maintains tension through the entire arc because the resistance vector always pulls toward the cable anchor. For chest isolation stimulus this is a meaningful difference, especially for the stretched position where most muscle damage and growth stimulus occurs.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">12–15</td><td class="xtarget">Chest, upper pec</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-machine">⚙</span>Leg Press<span class="tag tag-why" onclick="toggleR('r-lp')">why machine?</span></div>
+            <span class="xnote">Feet shoulder-width, mid-plate. Full depth without lower back rounding. Supplemental quad volume</span>
+            <div class="rationale" id="r-lp"><p>After heavy squats, the spinal erectors and stabilisers are fatigued. The leg press allows additional quad volume with zero additional spinal compression — it continues the training stimulus without the same recovery cost. This is the only case where the machine version is genuinely superior to more barbell squats. Limited to 3 sets; this is a complement to squats, not a replacement.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">10–15</td><td class="xtarget">Quad volume</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>Cable Lateral Raise<span class="tag tag-why" onclick="toggleR('r-lat')">why cable not DB?</span></div>
+            <span class="xnote">Single arm, cable at lowest pulley. Tension at bottom of range where DB provides none</span>
+            <div class="rationale" id="r-lat"><p>A dumbbell lateral raise has zero tension at the start (arm hanging, gravity pulls straight down — no abduction load). A cable lateral raise from a low pulley loads the medial delt through the full range including the stretched bottom position. This is where most hypertrophy stimulus is concentrated. Cable wins clearly here.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">12–15</td><td class="xtarget">Medial delt</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>Cable Face Pull</div>
+            <span class="xnote">Rope attachment, eye height. External rotation emphasis. Never skip this</span>
+          </td>
+          <td class="xsets">2</td><td class="xreps">15–20</td><td class="xtarget">Rear delt, cuff</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-fin"></span>optional finisher · 5 min max — only if energy allows</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-kb">🔔</span>KB Swing (Russian)</div>
+            <span class="xnote">Hip hinge power. Not done if T1 or T3 left you genuinely fatigued. Optional — skip freely</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">15</td><td class="xtarget">Hip power, conditioning</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+<!-- ─── WEDNESDAY ─── -->
+<div class="day day-b">
+  <div class="day-head">
+    <div class="day-pill">WED</div>
+    <div class="day-info">
+      <h3>Day B — Hinge · Vertical Push · Hamstring · Trap</h3>
+      <p>Posterior chain · Overhead strength · Hamstring isolation · Upper trap · Calf · Dip skill</p>
+    </div>
+    <div class="day-chips">
+      <span class="chip chip-bb">Barbell</span>
+      <span class="chip chip-machine">Machine</span>
+      <span class="chip chip-cable">Cable</span>
+      <span class="chip chip-bw">Calisthenics</span>
+    </div>
+  </div>
+  <div class="day-body">
+
+    <div class="phase-head"><span class="phase-dot pd-warm"></span>warm-up · 8 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>Cat-cow + thoracic rotation</div><span class="xnote">10 cat-cows then 10 rotations each side — spinal prep for hinge</span></td><td class="xsets">1</td><td class="xreps">10 + 10/side</td><td class="xtarget">Spinal mobility</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>90/90 hip stretch</div><span class="xnote">Both hip positions. Key for deadlift hip mobility</span></td><td class="xsets">1</td><td class="xreps">60 sec/side</td><td class="xtarget">Hip capsule</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bb">🏋</span>Romanian deadlift (bar only)</div><span class="xnote">Empty bar — groove the hinge pattern before loading</span></td><td class="xsets">2</td><td class="xreps">10</td><td class="xtarget">Hinge pattern</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-cable">〰</span>Band pull-apart + W-raise</div><span class="xnote">Superset: 12 pull-aparts into 10 W-raises — shoulder pre-hab before OHP</span></td><td class="xsets">2</td><td class="xreps">12 + 10</td><td class="xtarget">Shoulder prep</td></tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t1"></span>T1 — barbell compounds · 28–32 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Intensity</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Conventional Deadlift<span class="tag tag-amrap">AMRAP</span><span class="tag tag-why" onclick="toggleR('r-dl')">why BB?</span></div>
+            <span class="xnote">Reset every rep. Full tension before pull. Hinge, don't squat it</span>
+            <div class="rationale" id="r-dl"><p>The conventional deadlift is the most complete posterior chain movement that exists. It taxes the entire kinetic chain from hands to feet, builds grip strength that no machine can replicate, and the psychological demand of pulling from a dead stop builds a quality of mental toughness that compounds over years. The Smith machine deadlift is a fundamentally different (and inferior) exercise.</p></div>
+          </td>
+          <td class="xsets">2–4</td><td class="xreps">Block reps</td><td class="xtarget">65–87% TM</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Barbell Overhead Press<span class="tag tag-amrap">AMRAP</span></div>
+            <span class="xnote">Bar contacts upper chest at bottom. Brace hard. Slight layback at top is acceptable</span>
+          </td>
+          <td class="xsets">3–5</td><td class="xreps">Block reps</td><td class="xtarget">65–87% TM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t2"></span>T2 — calisthenics skill-strength · supersetted during T1 rest</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Progression</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bw">🤸</span>Weighted Parallel Bar Dip<span class="tag tag-ss">during DL rest</span></div>
+            <span class="xnote">Full ROM. Upper arm parallel to floor at bottom. Add weight at 3×10. Belt or DB</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">6–10</td><td class="xtarget">BW → +5kg → +30kg+</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t3"></span>T3 — accessories · 18–22 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-machine">⚙</span>Lying Hamstring Curl<span class="tag tag-why" onclick="toggleR('r-hcurl')">why machine?</span></div>
+            <span class="xnote">Full stretch at bottom — don't cheat the range. Slow 3-sec eccentric</span>
+            <div class="rationale" id="r-hcurl"><p>Knee flexion under load cannot be replicated by a free weight exercise without compromising the movement. DB RDL trains the hamstring in the lengthened position (hip hinge) but produces almost no stimulus in the shortened position (knee flexion). The lying hamstring curl is one of the few cases where the machine version has no viable free weight alternative. Critical for hamstring completeness and knee longevity.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">10–12</td><td class="xtarget">Hamstring (knee flex)</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Barbell Shrug<span class="tag tag-why" onclick="toggleR('r-shrug')">why BB?</span></div>
+            <span class="xnote">Full depression at bottom, full elevation at top. No rolls — straight up. 1-sec hold</span>
+            <div class="rationale" id="r-shrug"><p>The upper trapezius (elevation) has no stimulus in any other exercise in this programme. Pendlay rows hit mid-trap (retraction); deadlifts hit trap isometrically. The barbell shrug allows heavier loading than any dumbbell option and is the most direct stimulus for the upper trap. Skipping direct trap work is one of the most common gaps in otherwise complete programmes.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">10–12</td><td class="xtarget">Upper trapezius</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>Cable Incline Curl (EZ bar or straight)</div>
+            <span class="xnote">Incline cable curl on angled bench. Stretch at bottom, full supination at top. 2-sec eccentric</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">10–12</td><td class="xtarget">Bicep (stretch-biased)</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>Cable Tricep Pushdown (rope)</div>
+            <span class="xnote">Elbows fixed at sides. Full extension. Flare rope at bottom to hit all three heads</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">12–15</td><td class="xtarget">Tricep (all heads)</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bw">🤸</span>Single-leg Standing Calf Raise (step)</div>
+            <span class="xnote">Full stretch at bottom every rep. Hold DB for load. Slow eccentric — calves respond to time under tension</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">15–20</td><td class="xtarget">Gastrocnemius, soleus</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bw">🤸</span>Hanging Leg Raise (progress to L-sit)</div>
+            <span class="xnote">Control the swing. Progress: knee raise → tucked → straight leg → L-sit hold</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">10–15</td><td class="xtarget">Core, hip flexors</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+<!-- ─── FRIDAY ─── -->
+<div class="day day-c">
+  <div class="day-head">
+    <div class="day-pill">FRI</div>
+    <div class="day-info">
+      <h3>Day C — Row · Squat Variation · Rear Delt · Quad Iso</h3>
+      <p>Horizontal pull · Upper back density · Quad isolation · Rear delt · Archer push-up skill · EZ curl</p>
+    </div>
+    <div class="day-chips">
+      <span class="chip chip-bb">Barbell</span>
+      <span class="chip chip-machine">Machine</span>
+      <span class="chip chip-cable">Cable</span>
+      <span class="chip chip-bw">Calisthenics</span>
+    </div>
+  </div>
+  <div class="day-body">
+
+    <div class="phase-head"><span class="phase-dot pd-warm"></span>warm-up · 8 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>Wall slides</div><span class="xnote">Arms on wall, slide up maintaining contact — thoracic extension and shoulder mobility</span></td><td class="xsets">2</td><td class="xreps">10</td><td class="xtarget">Shoulder mob</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>Deep squat hold (BW)</div><span class="xnote">Hands out front for balance. Ankle and hip mobility for the squat variation to come</span></td><td class="xsets">2</td><td class="xreps">30 sec</td><td class="xtarget">Ankle / hip</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-bw">🤸</span>Pike push-up</div><span class="xnote">Shoulder warm-up. Keep hips high, head through at top</span></td><td class="xsets">2</td><td class="xreps">8</td><td class="xtarget">Shoulder prep</td></tr>
+        <tr class="xr"><td><div class="xname"><span class="ico ico-cable">〰</span>Band pull-apart</div><span class="xnote">Rear delt activation ahead of rowing</span></td><td class="xsets">2</td><td class="xreps">15</td><td class="xtarget">Rear delt</td></tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t1"></span>T1 — barbell compounds · 28–32 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Intensity</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Barbell Pendlay Row<span class="tag tag-amrap">AMRAP</span><span class="tag tag-why" onclick="toggleR('r-row')">why Pendlay?</span></div>
+            <span class="xnote">Bar returns to floor each rep. Explosive pull to lower chest. Horizontal torso</span>
+            <div class="rationale" id="r-row"><p>The Pendlay row has a dead stop each rep, which eliminates the momentum advantage of a standard bent-over row and ensures every rep is a true maximal horizontal pull. The reset also allows full lat stretch at the bottom — the lengthened position that drives most hypertrophy. A cable row provides similar constant tension but cannot be loaded as heavily as a barbell, and doesn't train the stabilisers the same way.</p></div>
+          </td>
+          <td class="xsets">3–5</td><td class="xreps">Block reps</td><td class="xtarget">65–87% TM</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bb">🏋</span>Front Squat or Paused Back Squat<span class="tag tag-amrap">AMRAP</span><span class="tag tag-why" onclick="toggleR('r-fsq')">why variation?</span></div>
+            <span class="xnote">Alternate monthly. Front squat = upright torso, massive quad demand. Paused = 2 sec at depth</span>
+            <div class="rationale" id="r-fsq"><p>Running the same squat pattern three days per week on an advanced lifter leads to rapid accommodation and CNS fatigue. The Friday squat variation provides a different loading stimulus: front squats shift more load to the quads and demand far greater thoracic extension and core bracing; paused squats eliminate the stretch reflex and increase time under tension. Both complement Monday's back squat rather than simply repeating it.</p></div>
+          </td>
+          <td class="xsets">3–4</td><td class="xreps">Block reps</td><td class="xtarget">60–80% TM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t2"></span>T2 — calisthenics skill-strength · supersetted during T1 rest</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Progression</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bw">🤸</span>Archer Push-Up → Ring Push-Up<span class="tag tag-ss">during row rest</span></div>
+            <span class="xnote">Archer: wide stance, lean toward one arm, other arm straight. Progress to rings when 3×8/side mastered</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">6–10/side</td><td class="xtarget">Archer → Ring → Weighted ring</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="phase-head"><span class="phase-dot pd-t3"></span>T3 — accessories · 18–22 min</div>
+    <table class="xt">
+      <thead><tr><th style="width:46%">Exercise</th><th>Sets</th><th>Reps</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-machine">⚙</span>Leg Extension<span class="tag tag-why" onclick="toggleR('r-legex')">why machine?</span></div>
+            <span class="xnote">Full extension, 1-sec hold at top. Slow eccentric. Terminal knee extension that no free weight provides</span>
+            <div class="rationale" id="r-legex"><p>The leg extension trains the rectus femoris (the only quad muscle that crosses both the hip and knee) in its shortened position — a stimulus that no barbell exercise provides. Squats load the quads at depth (lengthened) but near zero at full extension (shortened). The leg extension fills this gap, and research consistently shows superior quad hypertrophy from combining squat-pattern training with leg extensions versus either alone. It also strengthens the VMO, which supports knee tracking and long-term joint health.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">12–15</td><td class="xtarget">Quad (terminal ext.)</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>DB or Cable Rear Delt Fly<span class="tag tag-why" onclick="toggleR('r-rdf')">why both fly AND face pull?</span></div>
+            <span class="xnote">Chest supported on incline bench (DB) or bent-over cable. Elbows slightly bent, lead with elbows</span>
+            <div class="rationale" id="r-rdf"><p>Face pulls (on Monday) train the rear delt through external rotation — primarily the infraspinatus and teres minor. The rear delt fly trains the posterior deltoid through horizontal abduction — a different movement arc that produces different muscle fibre recruitment. Both are kept because they're not redundant: face pulls are shoulder health; rear delt flyes are rear delt mass and shape. Together they ensure complete posterior shoulder development.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">12–15</td><td class="xtarget">Posterior delt</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>EZ Bar Curl<span class="tag tag-why" onclick="toggleR('r-ez')">why EZ not DB?</span></div>
+            <span class="xnote">Semi-supinated grip reduces wrist stress. Full stretch at bottom, full supination at top. 2-sec eccentric</span>
+            <div class="rationale" id="r-ez"><p>The EZ bar allows heavier loading than a dumbbell curl for most people, reduces radial deviation stress on the wrist compared to a straight bar, and allows both arms to be trained simultaneously for better progressive overload tracking. The semi-supinated grip still activates the biceps brachii and brachialis fully. Better choice than DB for the primary bicep exercise; cable incline curl on Wednesday adds the stretch-biased complement.</p></div>
+          </td>
+          <td class="xsets">3</td><td class="xreps">8–10</td><td class="xtarget">Bicep (heavy)</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-cable">〰</span>Cable Overhead Tricep Extension (rope)</div>
+            <span class="xnote">Cable behind head, elbows high and fixed. Long head of tricep is maximally stretched here — different stimulus from pushdown</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">12–15</td><td class="xtarget">Tricep long head</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bw">🤸</span>Copenhagen Plank</div>
+            <span class="xnote">Forearm on ground, top foot on bench. Adductor strength and hip stability. Progression: add a small hip dip</span>
+          </td>
+          <td class="xsets">2</td><td class="xreps">20–30 sec/side</td><td class="xtarget">Adductor, longevity</td>
+        </tr>
+        <tr class="xr">
+          <td>
+            <div class="xname"><span class="ico ico-bw">🤸</span>Ab Wheel Rollout</div>
+            <span class="xnote">From knees first. Anti-extension core. The gold standard for core strength that transfers to all T1 lifts</span>
+          </td>
+          <td class="xsets">3</td><td class="xreps">8–10</td><td class="xtarget">Anti-extension core</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+</div><!-- end days -->
+
+<!-- ── 03 MUSCLE COVERAGE ── -->
+<div class="sec">
+  <div class="sec-n">03</div>
+  <div class="sec-body">
+    <h2>Muscle Coverage Map</h2>
+    <p>Every major group — primary exercises listed</p>
+  </div>
+</div>
+
+<div class="muscle-grid">
+  <div class="mc">
+    <h5>Chest</h5>
+    <div class="mc-row"><span class="mc-name">Pec major (sternal)</span><span class="mc-src">BB Bench · Dips</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:90%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Pec major (clavicular)</span><span class="mc-src">Cable Fly (high)</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-med" style="width:72%"></div></div>
+  </div>
+  <div class="mc">
+    <h5>Back</h5>
+    <div class="mc-row"><span class="mc-name">Latissimus dorsi</span><span class="mc-src">Weighted Pull-Up · Row</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:95%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Mid / rhomboids</span><span class="mc-src">Pendlay Row</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:85%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Upper trap</span><span class="mc-src">BB Shrug</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-med" style="width:75%"></div></div>
+  </div>
+  <div class="mc">
+    <h5>Shoulders</h5>
+    <div class="mc-row"><span class="mc-name">Anterior delt</span><span class="mc-src">BB OHP · Bench Press</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:88%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Medial delt</span><span class="mc-src">Cable Lateral Raise</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-med" style="width:78%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Posterior delt</span><span class="mc-src">Rear Delt Fly · Face Pull</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-med" style="width:82%"></div></div>
+  </div>
+  <div class="mc">
+    <h5>Legs — Quad / Glute</h5>
+    <div class="mc-row"><span class="mc-name">Quadriceps</span><span class="mc-src">BB Squat · Leg Press · Leg Ext</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:95%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Glute max</span><span class="mc-src">Hip Thrust · Squat · DL</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:93%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Calves</span><span class="mc-src">Single-leg Calf Raise</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-med" style="width:70%"></div></div>
+  </div>
+  <div class="mc">
+    <h5>Legs — Posterior</h5>
+    <div class="mc-row"><span class="mc-name">Hamstring (hip hinge)</span><span class="mc-src">Deadlift · RDL pattern</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:88%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Hamstring (knee flex)</span><span class="mc-src">Lying Hamstring Curl</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-med" style="width:78%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Adductors</span><span class="mc-src">Copenhagen Plank · Squat</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-low" style="width:60%"></div></div>
+  </div>
+  <div class="mc">
+    <h5>Arms / Core</h5>
+    <div class="mc-row"><span class="mc-name">Biceps</span><span class="mc-src">EZ Curl · Cable Incline Curl</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:88%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Triceps</span><span class="mc-src">Dips · Pushdown · OH Ext</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:90%"></div></div>
+    <div class="mc-row" style="margin-top:8px"><span class="mc-name">Core (anti-extension)</span><span class="mc-src">Ab Wheel · Leg Raise · Planks</span></div>
+    <div class="mc-bar"><div class="mc-fill fill-high" style="width:85%"></div></div>
+  </div>
+</div>
+
+<!-- ── 04 PROGRESSION ── -->
+<div class="sec">
+  <div class="sec-n">04</div>
+  <div class="sec-body">
+    <h2>Progression Rules</h2>
+    <p>How to advance across all tiers — barbell, calisthenics, and isolation</p>
+  </div>
+</div>
+
+<div class="prog-grid">
+  <div class="pc">
+    <h4>T1 Barbell — AMRAP autoregulation</h4>
+    <ul>
+      <li>Set Training Max (TM) at 90% of estimated 1RM for each lift</li>
+      <li>Final working set each session is performed AMRAP — log the reps</li>
+      <li>AMRAP ≥ top of rep target: add 2.5kg (upper body) or 5kg (lower body) to TM next session</li>
+      <li>AMRAP = bottom of rep target: hold TM one more week before adding</li>
+      <li>AMRAP below target: reduce TM by 10% and rebuild — this is data, not failure</li>
+      <li>Block transitions: re-estimate TM from AMRAP data and reset intensity percentages</li>
+    </ul>
+  </div>
+  <div class="pc">
+    <h4>T2 Calisthenics — double progression</h4>
+    <ul>
+      <li>Start at bodyweight. When 3 sets hit the top rep target across all sets — add weight</li>
+      <li>Pull-up: BW → +5 → +10 → +20kg → archer/commando pull-up</li>
+      <li>Dip: BW → +5 → +15 → +25kg → ring dip</li>
+      <li>Archer push-up: bodyweight → ring push-up → weighted ring push-up</li>
+      <li>Never rush. These movements compound over years — patience is the strategy</li>
+    </ul>
+  </div>
+  <div class="pc">
+    <h4>T3 Isolation — rep range progression</h4>
+    <ul>
+      <li>Work within the prescribed rep range (e.g. 12–15)</li>
+      <li>When all sets reach the top of the range: increase by the smallest increment</li>
+      <li>Cable and machine: use pin increments or add a band for micro-loading</li>
+      <li>Never compromise form or ROM to reach a number — the eccentric is non-negotiable</li>
+    </ul>
+  </div>
+  <div class="pc">
+    <h4>Fatigue and weekly management</h4>
+    <ul>
+      <li>Mon / Wed / Fri gives 48–72 hrs between sessions — optimal for full-body recovery</li>
+      <li>Deload every 7th week: T1 at 50–60% TM for 3×5, no AMRAP. T3 volume halved</li>
+      <li>T2 calisthenics on deload weeks: bodyweight only, focus on movement quality</li>
+      <li>If sessions consistently exceed 78 min: cut one T3 exercise, not the T2 calisthenics</li>
+      <li>The KB finisher on Monday is always optional — skip freely if fatigued</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── 05 TM ESTIMATOR ── -->
+<div class="sec">
+  <div class="sec-n">05</div>
+  <div class="sec-body">
+    <h2>Training Max Calculator</h2>
+    <p>Enter any working weight + rep count to calculate your TM and starting loads</p>
+  </div>
+</div>
+
+<div class="estimator">
+  <p>Uses the Epley formula to estimate your 1RM, then sets your Training Max at 90% — the conservative anchor that keeps every AMRAP set meaningful without grinding joints. Enter any weight you moved for multiple reps in recent training.</p>
+  <div class="est-fields">
+    <div class="ef">
+      <label>Lift</label>
+      <select id="liftSel">
+        <option>Squat</option>
+        <option>Bench Press</option>
+        <option>Deadlift</option>
+        <option>Overhead Press</option>
+        <option>Pendlay Row</option>
+        <option>Front Squat</option>
+      </select>
+    </div>
+    <div class="ef">
+      <label>Working set (weight × reps)</label>
+      <div class="ef-row">
+        <input type="number" id="wt" placeholder="kg" min="1" max="500" step="2.5">
+        <span class="at">kg ×</span>
+        <input type="number" id="rps" placeholder="reps" min="1" max="30" step="1">
+      </div>
+    </div>
+  </div>
+  <button class="est-btn" onclick="calc()">Calculate Training Max →</button>
+  <div class="est-out" id="estOut">
+    <div class="est-out-grid">
+      <div class="eoi"><label>Est. 1RM</label><span id="o1rm">—</span><span class="sub">kg (Epley formula)</span></div>
+      <div class="eoi"><label>Training Max (90%)</label><span id="otm">—</span><span class="sub">kg — your TM</span></div>
+      <div class="eoi"><label>Block 1 start (65%)</label><span id="ob1">—</span><span class="sub">kg — week 1 sets</span></div>
+      <div class="eoi"><label>Block 2 start (75%)</label><span id="ob2">—</span><span class="sub">kg — week 8 sets</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 06 INTENSITY GUIDE ── -->
+<div class="sec">
+  <div class="sec-n">06</div>
+  <div class="sec-body">
+    <h2>Week-by-Week Intensity Guide</h2>
+    <p>T1 barbell percentages — calculated from your Training Max, not true 1RM</p>
+  </div>
+</div>
+
+<div class="it-wrap">
+  <table class="it">
+    <thead><tr><th>Week</th><th>Block</th><th>Sets × Reps</th><th>% of TM</th><th>Final set</th><th>Calisthenics T2</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Volume</td><td>3×10</td><td class="cv">65%</td><td>AMRAP @65%</td><td>Bodyweight, controlled</td></tr>
+      <tr><td>2</td><td>Volume</td><td>3×10</td><td class="cv">70%</td><td>AMRAP @70%</td><td>Bodyweight, push reps</td></tr>
+      <tr><td>3</td><td>Volume</td><td>3×8</td><td class="cv">72.5%</td><td>AMRAP @72.5%</td><td>Bodyweight, push reps</td></tr>
+      <tr><td>4</td><td>Volume</td><td>4×8</td><td class="cv">70%</td><td>AMRAP @70%</td><td>Add small weight if 3×8 hit</td></tr>
+      <tr><td>5</td><td>Volume</td><td>4×8</td><td class="cv">72.5%</td><td>AMRAP @72.5%</td><td>Weighted</td></tr>
+      <tr><td>6</td><td>Volume</td><td>4×6</td><td class="cv">75%</td><td>AMRAP @75%</td><td>Weighted, progress load</td></tr>
+      <tr class="dl"><td>7</td><td>Deload</td><td>3×5</td><td class="cv">55%</td><td>No AMRAP</td><td>Bodyweight only — quality</td></tr>
+      <tr><td>8</td><td>Strength</td><td>4×6</td><td class="cs">75%</td><td>AMRAP @75%</td><td>Weighted</td></tr>
+      <tr><td>9</td><td>Strength</td><td>4×6</td><td class="cs">77.5%</td><td>AMRAP @77.5%</td><td>Weighted</td></tr>
+      <tr><td>10</td><td>Strength</td><td>4×5</td><td class="cs">80%</td><td>AMRAP @80%</td><td>Heavier weighted</td></tr>
+      <tr><td>11</td><td>Strength</td><td>4×5</td><td class="cs">80%</td><td>AMRAP @80%</td><td>Heavier weighted</td></tr>
+      <tr><td>12</td><td>Strength</td><td>4×4</td><td class="cs">82.5%</td><td>AMRAP @82.5%</td><td>Near max weight</td></tr>
+      <tr><td>13</td><td>Strength</td><td>5×4</td><td class="cs">82.5%</td><td>AMRAP @82.5%</td><td>Near max weight</td></tr>
+      <tr class="dl"><td>14</td><td>Deload</td><td>3×5</td><td class="cs">55%</td><td>No AMRAP</td><td>Bodyweight — quality</td></tr>
+      <tr><td>15</td><td>Peak</td><td>4×4</td><td class="cp">82.5%</td><td>AMRAP @82.5%</td><td>Max weight</td></tr>
+      <tr><td>16</td><td>Peak</td><td>4×3</td><td class="cp">85%</td><td>AMRAP @85%</td><td>Max weight</td></tr>
+      <tr><td>17</td><td>Peak</td><td>4×3</td><td class="cp">85%</td><td>AMRAP @85%</td><td>Max weight</td></tr>
+      <tr><td>18</td><td>Peak</td><td>5×3</td><td class="cp">85%</td><td>AMRAP @85%</td><td>Max weight</td></tr>
+      <tr><td>19</td><td>Peak</td><td>4×2</td><td class="cp">87.5%</td><td>AMRAP @87.5%</td><td>Max weight</td></tr>
+      <tr><td>20</td><td>Peak</td><td>5×2</td><td class="cp">87.5%</td><td>AMRAP @87.5%</td><td>Max weight</td></tr>
+      <tr class="dl"><td>21</td><td>Deload + Test</td><td>3×5</td><td class="cp">55%</td><td>Optional 1RM test</td><td>Bodyweight — reflect</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── 07 DELOAD ── -->
+<div class="sec">
+  <div class="sec-n">07</div>
+  <div class="sec-body">
+    <h2>Deload Protocol</h2>
+    <p>Weeks 7, 14, 21 — plus any week subjective fatigue is significantly elevated</p>
+  </div>
+</div>
+
+<div class="deload">
+  <div class="deload-ico">🔄</div>
+  <div>
+    <h4>Deloads are not optional</h4>
+    <p>Advanced lifters accumulate fatigue faster than their performance reflects — the bar keeps moving while systemic stress builds invisibly. On deload weeks: run all three sessions, reduce T1 barbell to <strong>50–60% TM for 3×5 with no AMRAP</strong>, reduce T3 accessory volume by 50% (drop one set per exercise), and perform T2 calisthenics at bodyweight only with full attention to movement quality. Do not skip these weeks in the belief that the sessions feel too easy. After the Week 7 deload, <strong>re-estimate your TMs using the AMRAP data</strong> from the preceding six weeks and set updated training maxes for Block 2. The same process applies at Week 14 before Block 3. Week 21 is the end of the cycle — use it as a true 1RM test day if you want objective data, or simply rest and plan the next cycle.</p>
+  </div>
+</div>
+
+<!-- ── 08 TIPS ── -->
+<div class="sec">
+  <div class="sec-n">08</div>
+  <div class="sec-body">
+    <h2>Non-Negotiables</h2>
+    <p>The principles that determine whether this works over 21 weeks or just 4</p>
+  </div>
+</div>
+
+<div class="tips">
+  <div class="tip"><div class="tip-num">01</div><h5>The AMRAP drives everything</h5><p>Stop 1–2 reps before true failure. Grinding a near-miss skews your TM upward too aggressively and costs your joints far more than the extra rep is worth. Honest, repeatable AMRAP data is more valuable than a heroic single set.</p></div>
+  <div class="tip"><div class="tip-num">02</div><h5>Superset T2 into T1 rest</h5><p>This is how 78 minutes stays 78 minutes. Pull-ups during squat rest, dips during deadlift rest, archer push-ups during row rest. The T2 movement is different enough from T1 that there is no performance interference.</p></div>
+  <div class="tip"><div class="tip-num">03</div><h5>Never cut calisthenics for time</h5><p>If the session is running long, cut a T3 accessory set — never the T2 calisthenics. These are the longevity and functional strength foundation of the programme. Dropping a set of cable laterals costs you almost nothing. Dropping weighted pull-ups consistently costs you years.</p></div>
+  <div class="tip"><div class="tip-num">04</div><h5>Full ROM on every rep, always</h5><p>Dead hang on pull-ups. Upper arm parallel on dips. Full depth on squats. Hip fully extended on hip thrusts. Partial reps feel productive but train you in a subset of the range where you were already strong. Full ROM is joint health compounding over decades.</p></div>
+  <div class="tip"><div class="tip-num">05</div><h5>Cable tension means lengthened position</h5><p>For every cable isolation exercise — fly, curl, lateral raise, tricep — the critical rep is the one where the muscle is most stretched under load. Don't rush through the bottom. That's where the hypertrophy signal is strongest. Slow 2–3 sec eccentric on all cable work.</p></div>
+  <div class="tip"><div class="tip-num">06</div><h5>Sleep and protein are sessions 4, 5, 6</h5><p>You train three times a week. You recover every day. 7–9 hours sleep and 1.6–2.2g protein per kg bodyweight are not optional additions to this programme — they are the programme. No periodisation scheme compensates for chronic under-recovery.</p></div>
+</div>
+
+</main>
+
+<script>
+function calc() {
+  const w = parseFloat(document.getElementById('wt').value);
+  const r = parseInt(document.getElementById('rps').value);
+  if (!w || !r || r < 1) return;
+  const r1 = Math.round((w * (1 + r / 30)) / 2.5) * 2.5;
+  const tm = Math.round((r1 * 0.9) / 2.5) * 2.5;
+  document.getElementById('o1rm').textContent = r1;
+  document.getElementById('otm').textContent = tm;
+  document.getElementById('ob1').textContent = Math.round((tm * 0.65) / 2.5) * 2.5;
+  document.getElementById('ob2').textContent = Math.round((tm * 0.75) / 2.5) * 2.5;
+  document.getElementById('estOut').classList.add('show');
+}
+function toggleR(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'wt' || e.target.id === 'rps')) calc(); });
+</script>
+</body>
+</html>
