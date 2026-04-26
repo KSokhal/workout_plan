@@ -1,0 +1,14 @@
+{
+  "name": "workout_plan",
+  "version": "1.0.0",
+  "description": "Native Kotlin Android app for the `training_plan.html` workout plan, rebuilt in Jetpack Compose and grounded with on-device LiteRT-LM chat.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "convex": "^1.35.1"
+  }
+}

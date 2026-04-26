@@ -30,8 +30,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
@@ -86,40 +93,89 @@ private val Muted = Color(0xFF7A7268)
 private val Muted2 = Color(0xFF5A5248)
 private val Brown = Color(0xFF7A4A1A)
 
+sealed class AppTab(
+    val route: String,
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
+    data object Plan : AppTab("plan", "Plan", Icons.Filled.FitnessCenter)
+    data object Explore : AppTab("explore", "Explore", Icons.Filled.List)
+    data object History : AppTab("history", "History", Icons.Filled.DateRange)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkoutTrainerApp(viewModel: WorkoutViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+fun WorkoutTrainerApp(
+    workoutViewModel: WorkoutViewModel,
+    exploreViewModel: com.workout.workout_trainer.ui.explore.ProgramExplorerViewModel,
+    historyViewModel: com.workout.workout_trainer.ui.history.HistoryViewModel
+) {
+    val state by workoutViewModel.uiState.collectAsStateWithLifecycle()
     var showChat by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf<AppTab>(AppTab.Plan) }
 
     WorkoutTheme {
         Scaffold(
             containerColor = Bg,
             floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    onClick = { showChat = true },
-                    icon = {
-                        androidx.compose.material3.Icon(
-                            imageVector = Icons.Rounded.ChatBubbleOutline,
-                            contentDescription = null,
+                if (selectedTab == AppTab.Plan) {
+                    ExtendedFloatingActionButton(
+                        onClick = { showChat = true },
+                        icon = {
+                            androidx.compose.material3.Icon(
+                                imageVector = Icons.Rounded.ChatBubbleOutline,
+                                contentDescription = null,
+                            )
+                        },
+                        text = { Text("Ask about this plan") },
+                        containerColor = Ink,
+                        contentColor = Bg,
+                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
+                    )
+                }
+            },
+            bottomBar = {
+                NavigationBar(
+                    containerColor = SurfaceColor,
+                    tonalElevation = 4.dp,
+                ) {
+                    listOf(AppTab.Plan, AppTab.Explore, AppTab.History).forEach { tab ->
+                        NavigationBarItem(
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                            selected = selectedTab == tab,
+                            onClick = { selectedTab = tab },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = AccentOrange,
+                                selectedTextColor = AccentOrange,
+                                unselectedIconColor = Muted,
+                                unselectedTextColor = Muted,
+                                indicatorColor = Bg,
+                            ),
                         )
-                    },
-                    text = { Text("Ask about this plan") },
-                    containerColor = Ink,
-                    contentColor = Bg,
-                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
-                )
+                    }
+                }
             },
         ) { innerPadding ->
-            WorkoutPlanScreen(
-                plan = state.plan,
-                modifier = Modifier.padding(innerPadding),
-            )
+            when (selectedTab) {
+                AppTab.Plan -> WorkoutPlanScreen(
+                    plan = state.plan,
+                    modifier = Modifier.padding(innerPadding),
+                )
+                AppTab.Explore -> com.workout.workout_trainer.ui.explore.ProgramExplorerScreen(
+                    viewModel = exploreViewModel,
+                    modifier = Modifier.padding(innerPadding),
+                )
+                AppTab.History -> com.workout.workout_trainer.ui.history.HistoryScreen(
+                    viewModel = historyViewModel,
+                    modifier = Modifier.padding(innerPadding),
+                )
+            }
         }
 
         if (showChat) {
             LaunchedEffect(Unit) {
-                viewModel.ensureAssistantReady()
+                workoutViewModel.ensureAssistantReady()
             }
             ModalBottomSheet(
                 onDismissRequest = { showChat = false },
@@ -129,8 +185,8 @@ fun WorkoutTrainerApp(viewModel: WorkoutViewModel) {
             ) {
                 ChatBottomSheet(
                     uiState = state,
-                    onDraftChanged = viewModel::updateDraft,
-                    onSend = viewModel::sendDraft,
+                    onDraftChanged = workoutViewModel::updateDraft,
+                    onSend = workoutViewModel::sendDraft,
                     modifier = Modifier
                         .fillMaxWidth()
                         .fillMaxHeight(0.92f),

@@ -1,0 +1,6 @@
+build-debug:
+    ./gradlew assembleDebug
+
+
+install-debug:
+    adb install -r app/build/outputs/apk/debug/app-debug.apk

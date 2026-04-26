@@ -5,3 +5,6 @@
 /build/
 /captures/
 /app/build/
+
+local.properties
+.env.local

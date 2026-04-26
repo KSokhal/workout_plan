@@ -2,6 +2,13 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.kotlin.plugin.serialization' version '2.2.0'
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
 }
 
 android {
@@ -24,9 +31,11 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "String", "CONVEX_URL", "\"${localProperties.getProperty('CONVEX_PROD_URL', 'https://your-production-url.convex.cloud')}\""
         }
         debug {
             minifyEnabled false
+            buildConfigField "String", "CONVEX_URL", "\"${localProperties.getProperty('CONVEX_DEV_URL', 'https://your-development-url.convex.cloud')}\""
         }
     }
 
@@ -62,6 +71,12 @@ dependencies {
     implementation 'androidx.compose.material:material-icons-extended'
 
     implementation 'com.google.ai.edge.litertlm:litertlm-android:latest.release'
+
+    // Convex dependencies
+    implementation('dev.convex:android-convexmobile:0.8.0@aar') {
+        transitive = true
+    }
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3'
 
     debugImplementation 'androidx.compose.ui:ui-tooling'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
