@@ -1,0 +1,7 @@
+# Sets are rows, not array indices
+
+The original `sessionExercises` schema stored logged sets as two parallel arrays (`actual_weights: number[]`, `actual_reps: number[]`). The Live Session redesign relies on per-Set behaviour the array model makes painful: stable identity for tap-to-edit / long-press-to-delete, per-Set timestamps for stale-session cleanup and cross-session "last performed" lookups, and snackbar undo that restores destroyed Sets exactly.
+
+**Decision:** reify Sets as their own table (`sets`) with explicit IDs, `logged_at_utc`, an `order` field, a denormalised `exercise_id` for cross-session lookup, and an optional `is_amrap_attempt` flag. Drop `actual_weights` / `actual_reps` / `duration` / `distance` from `sessionExercises`.
+
+**Why now, despite the handover's "park schema cleanup" guidance:** the parking is aimed at modelling Block / Tier / Training Max as first-class data — the expensive prescription-engine work. Reifying Sets is the opposite: it aligns storage with a domain term (`CONTEXT.md` already defines a Set as a performed (weight, reps) pair). Deferring it would mean writing a thin Set abstraction over arrays that immediately leaks (timestamps, identity, queries all want real rows), then redoing the work mid-feature once enough wrapper code exists to make the migration painful. Cost of doing it now: one extra table, one extra query per card render with an index, a small seed-data migration. Cost of deferring: every step from 1 onward fights array semantics.
