@@ -59,16 +59,18 @@ Internal/code term is **Program**; the user-facing tab label is "Plan."
 
 ## Today screen
 
-### On open
+### On open (step 1 — minimal flow)
 
 - If there's an **in-progress** (not-yet-ended) Session for today: resume it.
-- Otherwise: the app guesses the next session-day (based on the most recent ended Session's Program Week + Day) and pre-loads that Workout Template. If wrong, the user changes it via the header picker or by tapping "Use as today's session" from the Plan tab.
-- "Fork" semantics (eager materialization): when a Session is forked from a Template, the app creates one `sessionExercise` row per `templateExercise`, each with empty `actual_weights` / `actual_reps` arrays. All subsequent ops (log, swap, reorder, add, remove) mutate the session rows. The Template is never touched.
+- Otherwise: show the **picker**. User picks a Workout Template from the current Program; app forks on selection.
+- **No guessing in step 1.** "Guess next session-day from most recent ended Session" is deferred until after the screen has been used in anger — premature heuristics tend to be wrong and annoying.
+- "Fork" semantics (eager materialization): when a Session is forked from a Template, the app creates one `sessionExercise` row per `templateExercise`. No `Set` rows exist until the user logs them. All subsequent ops (log, swap, reorder, add, remove) mutate the session rows and the new `sets` table. The Template is never touched.
 
-### Stale-session cleanup (on app open)
+"In-progress for today" = `workoutSessions.ended_at_utc == null` AND `started_at_utc` falls within today's local calendar day (device TZ at query time).
 
-- An in-progress Session older than today with **zero** logged Sets → delete.
-- An in-progress Session older than today with at least one logged Set → auto-end (stamp `ended_at` to the time of its last logged Set).
+### Stale-session cleanup (deferred)
+
+Deferred until after step 1 has been used. The original rules — delete in-progress older than today with zero Sets, auto-end others at `max(set.logged_at_utc)` — still stand when implemented; they just don't run during step 1. Cost of deferral: stranded in-progress Session rows from missed workouts. Invisible to the user because Today filters by today's local calendar day.
 
 ### Header
 
@@ -156,7 +158,7 @@ Explicitly **not** in MVP NL:
 
 ## Set semantics (foundational)
 
-A **Set** is a (weight, reps) pair that has been *performed*. Targets from the Template Exercise are not Sets — they are prescriptions to compare against. A `sessionExercise` row's `actual_weights.length` is the number of Sets actually done, regardless of how many were prescribed.
+A **Set** is a (weight, reps) pair that has been *performed*. Targets from the Template Exercise are not Sets — they are prescriptions to compare against. A `sessionExercise`'s logged Set count is the number of rows in the new `sets` table for that `sessionExercise`, regardless of how many were prescribed.
 
 This means:
 - Cards display target rows from the Template as reference, distinct from logged Set rows.
@@ -166,11 +168,29 @@ This means:
 ## Session lifecycle
 
 - **Forked on open** (eager materialization, see above).
-- **Hard end:** tapping **End Session** stamps `ended_at` on the `workoutSession` row. The Session becomes read-only in History.
+- **Hard end:** tapping **End Session** stamps `ended_at_utc` on the `workoutSession` row. The Session becomes read-only in History.
 - **Editing after end:** History entries display read-only by default. An explicit **Edit** button on a History entry unlocks full editing. No time limit, no soft-end fuzziness.
 - **One in-progress Session per day.** Ended Sessions co-exist with new in-progress ones if the user genuinely starts a second workout the same day.
 
-Schema addition required: optional `ended_at: number` on `workoutSessions`.
+### Schema changes required for step 1
+
+1. `workoutSessions`: **drop** `date` and `duration`. **Add** `started_at_utc: number` (set at fork time) and `ended_at_utc: optional(number)` (set on hard End). "In-progress" = `ended_at_utc == null`. "Today's" = `started_at_utc` falls within today's local calendar day at query time.
+2. `sessionExercises`: **drop** `actual_weights`, `actual_reps`, `duration`, `distance`. These move to the new `sets` table.
+3. **New table `sets`** — see [ADR 0001](../adr/0001-sets-as-rows.md). Shape:
+   ```
+   sets: {
+     session_exercise_id: Id<"sessionExercises">,
+     exercise_id: Id<"exercises">,            // denormalised for cross-session "last performed" lookup
+     weight: number,
+     reps: number,
+     logged_at_utc: number,
+     order: number,                           // explicit; not array position
+     is_amrap_attempt: optional(boolean),
+   }
+   .index("by_session_exercise", ["session_exercise_id"])
+   .index("by_exercise_logged_at", ["exercise_id", "logged_at_utc"])
+   ```
+4. **Tier and superset-group stay parked as parsed `group_id` strings** — a tiny `parseTier` / `parseSupersetGroup` helper isolates the parse so the eventual split (separate `tier` and `superset_group` columns) is a one-shot replace. See CONTEXT.md's "Flagged ambiguities" — the resolution there still applies; we just defer the schema work.
 
 ## Undo
 
@@ -202,7 +222,9 @@ These are deliberate punts to keep the iteration fast on the surface that actual
 
 ## Build order
 
-1. **Today screen** — header + cards + per-set logging (no Pair Band yet, no NL). On-open fork, manual `+ Add exercise`, swipe-remove, drag-reorder, End Session. Targets are read from `templateExercises` and displayed alongside the carryover "last performed" lookup. **At this point the notepad workflow is already replaceable.**
+1. **Today screen** — header + cards + per-set logging (no Pair Band yet, no NL). Minimal on-open flow (resume-if-in-progress-today, else picker — no guessing, no stale cleanup yet). Manual `+ Add exercise`, swipe-remove, drag-reorder, End Session. Targets are read from `templateExercises` and displayed alongside the carryover "last performed" lookup (queried from the new `sets` table by `exercise_id` + `logged_at_utc`). Schema changes from the "Schema changes required for step 1" section land in this step. **At this point the notepad workflow is already replaceable.**
+
+   Before step 2: add stale-session cleanup and the guess-next-session-day default for the picker, informed by actual use of step 1.
 2. **Pair Band** widget on top of (1) — including the non-supersetted single-row case.
 3. **NL command bar** wired to Gemma with the MVP op set + failure cascade. Snackbar interpretation chips.
 4. **Plan tab refactor** — repurpose Explore as the picker / browser; retire the static Plan view.
